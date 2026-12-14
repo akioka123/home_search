@@ -1,0 +1,53 @@
+name: Source connectivity PoC
+on:
+  push:
+    paths:
+      - '.github/workflows/source-poc.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check source connectivity and crawler policies
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          from urllib.robotparser import RobotFileParser
+          agent = "HousingMonitorPoC/0.1"
+          sources = [
+              ("SUUMO", "https://suumo.jp/robots.txt", "https://suumo.jp/ms/chuko/osaka/"),
+              ("HOME'S", "https://www.homes.co.jp/robots.txt", "https://www.homes.co.jp/mansion/chuko/osaka/"),
+              ("Yahoo Real Estate", "https://realestate.yahoo.co.jp/robots.txt", "https://realestate.yahoo.co.jp/used/mansion/"),
+          ]
+          results = []
+          for name, robots, sample in sources:
+              item = {"source": name, "checked_at": datetime.now(timezone.utc).isoformat(), "listing_fetch": "not_tested"}
+              try:
+                  with urlopen(Request(robots, headers={"User-Agent": agent}), timeout=15) as response:
+                      item["http_status"] = response.status
+                      raw = response.read(262145)
+                      if len(raw) <= 262144:
+                          parser = RobotFileParser()
+                          parser.parse(raw.decode("utf-8", errors="replace").splitlines())
+                          item["robots_allows_sample"] = parser.can_fetch(agent, sample)
+              except HTTPError as exc:
+                  item["http_status"] = exc.code
+              except (OSError, ValueError) as exc:
+                  item["error"] = type(exc).__name__
+              results.append(item)
+          print(json.dumps(results, ensure_ascii=False, indent=2))
+          with open("probe-result.json", "w", encoding="utf-8") as f:
+              json.dump(results, f, ensure_ascii=False, indent=2)
+          PY
+      - name: Summarize
+        shell: bash
+        run: |
+          cat probe-result.json >> "$GITHUB_STEP_SUMMARY"
+          echo "Robots policy alone is not contractual permission. Listing retrieval is not tested." >> "$GITHUB_STEP_SUMMARY"
