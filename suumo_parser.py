@@ -97,12 +97,12 @@ def jpdate(s):
     except ValueError: return None
 
 def parse_fields(fs):
-    addr = one(fs,"所在地")
+    addr = one(fs,"所在地","住所")
     town = None
     if addr and "大阪市淀川区" in addr:
         tail = addr.split("大阪市淀川区",1)[1].strip()
         town = next((t for t in sorted(TOWNS,key=len,reverse=True) if tail.startswith(t)),None)
-    price = match(r"^([0-9,]+)\s*万円(?:\s|$)",one(fs,"販売価格","価格"))
+    price = match(r"^([0-9,]+)\s*万円(?:\s|[（(]|$)",one(fs,"販売価格","価格"))
     area = match(r"^(\d+(?:\.\d+)?)\s*(?:m(?:\^?\{?2\}?)|平米)(?:\s|[（(]|$)",one(fs,"専有面積"))
     floor = match(r"^(\d+)\s*階(?:/|／|$)",one(fs,"所在階/構造・階建","所在階"))
     built = match(r"^(\d{4})年",one(fs,"築年月","完成時期(築年月)","完成時期（築年月）"))
@@ -119,7 +119,9 @@ def parse_fields(fs):
         next_update_on=jpdate(one(fs,"次回更新予定日")),
         expires_on=jpdate(one(fs,"取引条件有効期限","取引条件の有効期限")))
 
-def parse_list(html):
+def parse_list(html, observed_on=None):
+    if observed_on:
+        date.fromisoformat(observed_on)
     root = DOM(html).root
     by_url = {}
     # SUUMO listing cards contain a single detail URL and the primary labels.
@@ -136,6 +138,8 @@ def parse_list(html):
         f = parse_fields(fields(n))
         if f["building"] and f["town"] and f["price_man"] is not None:
             by_url[url] = dict(f,source="suumo",url=url,evidence="list",freshness="unknown",status="unverified")
+            if observed_on:
+                by_url[url]["observed_on"] = observed_on
     return list(by_url.values())
 
 def parse_detail(html,url,observed_on):
