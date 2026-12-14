@@ -1,0 +1,25 @@
+name: Housing monitor validation
+on:
+  push:
+    paths:
+      - 'monitor.py'
+      - 'test_monitor.py'
+      - 'config/**'
+      - '.github/workflows/monitor-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: python3 -m unittest -v
+      - name: Generate coverage plan
+        run: python3 monitor.py --plan --output /tmp/search-plan.json
+      - name: Report validation scope
+        run: |
+          cat /tmp/search-plan.json
+          echo 'Synthetic tests only. No listing retrieval or market coverage verified.' >> "$GITHUB_STEP_SUMMARY"
