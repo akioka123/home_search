@@ -1,0 +1,50 @@
+{
+  "district": "大阪市淀川区",
+  "towns": {
+    "加島": 4,
+    "木川西": 4,
+    "木川東": 4,
+    "十三東": 5,
+    "十三本町": 3,
+    "十三元今里": 3,
+    "十八条": 3,
+    "新北野": 3,
+    "田川": 3,
+    "田川北": 3,
+    "塚本": 6,
+    "新高": 6,
+    "西中島": 7,
+    "西三国": 4,
+    "西宮原": 3,
+    "野中北": 2,
+    "野中南": 2,
+    "東三国": 6,
+    "三国本町": 3,
+    "三津屋北": 3,
+    "三津屋中": 3,
+    "三津屋南": 3,
+    "宮原": 5
+  },
+  "town_source": "https://www.city.osaka.lg.jp/shimin/page/0000084676.html",
+  "property_type": "中古マンション",
+  "sources": [
+    {
+      "id": "suumo",
+      "url": "https://suumo.jp/ms/chuko/osaka/sc_osakashiyodogawa/",
+      "terms": "https://cdn.p.recruit.co.jp/terms/suu-t-1003/index.html",
+      "diagnostic": "single_public_page"
+    },
+    {
+      "id": "homes",
+      "url": "https://www.homes.co.jp/mansion/chuko/osaka/osaka_yodogawa-city/list/",
+      "terms": "https://www.homes.co.jp/kiyaku/",
+      "diagnostic": "single_public_page"
+    },
+    {
+      "id": "yahoo",
+      "url": "https://realestate.yahoo.co.jp/used/mansion/",
+      "terms": "https://terms2.line.me/line_terms?lang=ja",
+      "diagnostic": "robots_only"
+    }
+  ]
+}
