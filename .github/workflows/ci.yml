@@ -1,0 +1,22 @@
+name: Offline regression tests
+on:
+  push:
+    branches:
+      - main
+      - 'diagnostic/**'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and run offline tests
+        run: |
+          python3 -m compileall -q .
+          python3 -m unittest discover -v
